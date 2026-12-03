@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrawMate - Generative Drawing Agent</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; align-items: center; padding: 30px; }
+    h1 { margin-bottom: 6px; }
+    p { color: #94a3b8; margin-top: 0; }
+    .controls { display: flex; gap: 10px; margin: 20px 0; width: 100%; max-width: 520px; }
+    input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: white; font-size: 16px; }
+    button { padding: 12px 20px; border-radius: 8px; border: none; background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background: #2563eb; }
+    canvas { background: #ffffff; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+  </style>
+</head>
+<body>
+  <h1>🎨 DrawMate</h1>
+  <p>Generative Drawing Agent — Try: <b>"draw a house with sun"</b>, <b>"tree"</b>, or <b>"car"</b></p>
+
+  <div class="controls">
+    <input id="prompt" type="text" placeholder="Enter drawing prompt..." value="draw a house with sun" />
+    <button onclick="drawFromPrompt()">Draw</button>
+  </div>
+
+  <canvas id="canvas" width="520" height="360"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawFromPrompt() {
+      const text = document.getElementById("prompt").value.toLowerCase();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Sky & Ground
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(0, 0, 520, 290);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(0, 290, 520, 70);
+
+      if (text.includes("sun")) {
+        ctx.beginPath();
+        ctx.arc(430, 70, 35, 0, Math.PI * 2);
+        ctx.fillStyle = "#facc15";
+        ctx.fill();
+      }
+
+      if (text.includes("house")) {
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(160, 170, 160, 120);
+        ctx.beginPath();
+        ctx.moveTo(145, 170);
+        ctx.lineTo(240, 100);
+        ctx.lineTo(335, 170);
+        ctx.closePath();
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(220, 225, 40, 65);
+      }
+
+      if (text.includes("tree")) {
+        ctx.fillStyle = "#78350f";
+        ctx.fillRect(80, 210, 24, 80);
+        ctx.beginPath();
+        ctx.arc(92, 190, 42, 0, Math.PI * 2);
+        ctx.fillStyle = "#15803d";
+        ctx.fill();
+      }
+
+      if (text.includes("car")) {
+        ctx.fillStyle = "#2563eb";
+        ctx.fillRect(150, 240, 180, 40);
+        ctx.fillRect(185, 210, 100, 35);
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(190, 285, 18, 0, Math.PI * 2);
+        ctx.arc(290, 285, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawFromPrompt();
+  </script>
+</body>
+</html>
