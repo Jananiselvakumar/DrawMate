@@ -221,3 +221,163 @@
         found.push("Water");
         ctx.fillStyle = "#0284c7";
         ctx.fillRect(0, cy(-95), canvas.width, 120);
+      py.push(turtle.penup(); turtle.goto(-260,-95); turtle.color('deepskyblue'); turtle.begin_fill()\nfor w,h in [(520,120),(520,120)]: turtle.forward(w); turtle.right(90); turtle.forward(h); turtle.right(90)\nturtle.end_fill());
+}
+// 5. Buildings (House / Castle)
+if (has(lc, ["house", "home", "building", "castle"])) {
+found.push("House");
+const hx = has(lc, ["human", "person", "boy", "girl"]) ? -165 : -75;
+ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#000"; ctx.lineWidth = 2;
+ctx.fillRect(cx(hx), cy(40), 140, 110); ctx.strokeRect(cx(hx), cy(40), 140, 110);
+ctx.fillStyle = "#dc2626";
+ctx.beginPath(); ctx.moveTo(cx(hx - 12), cy(40)); ctx.lineTo(cx(hx + 70), cy(105)); ctx.lineTo(cx(hx + 152), cy(40)); ctx.closePath(); ctx.fill(); ctx.stroke();
+ctx.fillStyle = "#14532d"; ctx.fillRect(cx(hx + 52), cy(-15), 36, 55);
+py.push(turtle.penup(); turtle.goto(${hx},-70); turtle.color('black','brown'); turtle.begin_fill()\nfor _ in range(4): turtle.forward(140); turtle.left(90)\nturtle.end_fill());
+}
+// 6. Trees
+if (has(lc, ["tree", "forest"])) {
+found.push("Tree");
+ctx.fillStyle = "#78350f"; ctx.fillRect(cx(175), cy(15), 20, 80);
+ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(cx(185), cy(35), 40, 0, Math.PI * 2); ctx.fill();
+py.push(turtle.penup(); turtle.goto(185,-65); turtle.color('brown'); turtle.pensize(14); turtle.goto(185,35); turtle.dot(80,'forestgreen'));
+}
+// 7. Vehicles (Car / Rocket / Boat)
+if (has(lc, ["car", "bus", "truck"])) {
+found.push("Car");
+ctx.fillStyle = "#2563eb";
+ctx.fillRect(cx(-210), cy(-65), 130, 35); ctx.fillRect(cx(-182), cy(-92), 75, 28);
+ctx.fillStyle = "#0f172a";
+ctx.beginPath(); ctx.arc(cx(-178), cy(-102), 14, 0, Math.PI * 2); ctx.arc(cx(-112), cy(-102), 14, 0, Math.PI * 2); ctx.fill();
+py.push(turtle.penup(); turtle.goto(-210,-100); turtle.color('royalblue'); turtle.begin_fill()\nfor w,h in [(130,35),(130,35)]: turtle.forward(w); turtle.left(90); turtle.forward(h); turtle.left(90)\nturtle.end_fill());
+}
+if (has(lc, ["rocket", "spaceship"])) {
+found.push("Rocket");
+ctx.fillStyle = "#e2e8f0"; ctx.fillRect(cx(130), cy(40), 36, 90);
+ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.moveTo(cx(130), cy(40)); ctx.lineTo(cx(148), cy(80)); ctx.lineTo(cx(166), cy(40)); ctx.fill();
+ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(cx(136), cy(-50)); ctx.lineTo(cx(148), cy(-82)); ctx.lineTo(cx(160), cy(-50)); ctx.fill();
+py.push(turtle.penup(); turtle.goto(148,-50); turtle.color('silver'); turtle.pensize(28); turtle.goto(148,40));
+}
+if (has(lc, ["boat", "ship"])) {
+found.push("Boat");
+ctx.fillStyle = "#92400e";
+ctx.beginPath(); ctx.moveTo(cx(-50), cy(-85)); ctx.lineTo(cx(50), cy(-85)); ctx.lineTo(cx(32), cy(-112)); ctx.lineTo(cx(-32), cy(-112)); ctx.closePath(); ctx.fill();
+ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(cx(0), cy(-85)); ctx.lineTo(cx(0), cy(-30)); ctx.lineTo(cx(36), cy(-85)); ctx.fill();
+py.push(turtle.penup(); turtle.goto(-50,-85); turtle.color('saddlebrown'); turtle.begin_fill(); turtle.goto(50,-85); turtle.goto(32,-112); turtle.goto(-32,-112); turtle.end_fill());
+}
+// 8. Human / Person + Umbrella
+const hasHuman = has(lc, ["human", "person", "boy", "girl", "man", "woman", "kid", "child"]);
+if (hasHuman) {
+found.push("Human");
+ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.lineCap = "round";
+ctx.beginPath(); ctx.arc(cx(0), cy(75), 25, 0, Math.PI * 2); ctx.stroke();
+ctx.fillStyle = ink;
+ctx.beginPath(); ctx.arc(cx(-8), cy(80), 3, 0, Math.PI * 2); ctx.arc(cx(8), cy(80), 3, 0, Math.PI * 2); ctx.fill();
+ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx(0), cy(72), 10, 0.2, Math.PI - 0.2); ctx.stroke();
+ctx.lineWidth = 4; ctx.beginPath();
+ctx.moveTo(cx(0), cy(50)); ctx.lineTo(cx(0), cy(-35));
+ctx.moveTo(cx(0), cy(32)); ctx.lineTo(cx(-42), cy(-5));
+ctx.moveTo(cx(0), cy(32)); ctx.lineTo(cx(48), cy(22));
+ctx.moveTo(cx(0), cy(-35)); ctx.lineTo(cx(-30), cy(-100));
+ctx.moveTo(cx(0), cy(-35)); ctx.lineTo(cx(30), cy(-100));
+ctx.stroke();
+py.push(turtle.pensize(3); turtle.color('${isDark ? "white" : "black"}'); turtle.penup(); turtle.goto(0,50); turtle.pendown(); turtle.circle(25); turtle.goto(0,-35));
+}
+if (has(lc, ["umbrella"])) {
+found.push("Umbrella");
+const ux = hasHuman ? cx(-42) : cx(0), uy = hasHuman ? cy(-5) : cy(0);
+ctx.strokeStyle = ink; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(ux, uy - 95); ctx.stroke();
+ctx.fillStyle = "#ec4899"; ctx.beginPath(); ctx.arc(ux, uy - 95, 52, Math.PI, 0); ctx.fill();
+py.push(turtle.penup(); turtle.goto(-42,-5); turtle.pendown(); turtle.goto(-42,90); turtle.dot(95,'deeppink'));
+}
+// 9. Flowers
+if (has(lc, ["flower", "rose", "bouquet"])) {
+found.push("Flowers");
+const fx = hasHuman ? cx(48) : cx(0), fy = hasHuman ? cy(22) : cy(-35);
+ctx.strokeStyle = "#16a34a"; ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(fx, fy); ctx.lineTo(fx + 5, fy - 65);
+ctx.moveTo(fx, fy); ctx.lineTo(fx + 28, fy - 55);
+ctx.moveTo(fx, fy); ctx.lineTo(fx + 44, fy - 38);
+ctx.stroke();
+drawFlower(fx + 5, fy - 65, "#ec4899");
+drawFlower(fx + 28, fy - 55, "#ef4444");
+drawFlower(fx + 44, fy - 38, "#f97316");
+py.push(turtle.color('green')\nfor dx,dy,col in [(53,87,'deeppink'),(76,77,'red'),(92,60,'orange')]: turtle.penup(); turtle.goto(48,22); turtle.pendown(); turtle.goto(dx,dy); turtle.dot(22,col));
+}
+// 10. Animals & Celebration (Cat/Dog, Bird, Cake, Balloons, Crown, Heart)
+if (has(lc, ["cat", "dog", "pet"])) {
+found.push("Pet");
+ctx.fillStyle = "#d97706";
+ctx.beginPath(); ctx.arc(cx(-95), cy(-78), 22, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath();
+ctx.moveTo(cx(-112), cy(-62)); ctx.lineTo(cx(-108), cy(-42)); ctx.lineTo(cx(-96), cy(-58));
+ctx.moveTo(cx(-78), cy(-62)); ctx.lineTo(cx(-82), cy(-42)); ctx.lineTo(cx(-94), cy(-58));
+ctx.fill();
+py.push(turtle.penup(); turtle.goto(-95,-78); turtle.dot(44,'orange'));
+}
+if (has(lc, ["bird"])) {
+found.push("Birds");
+ctx.strokeStyle = ink; ctx.lineWidth = 3;
+ctx.beginPath(); ctx.arc(cx(-60), cy(120), 12, Math.PI, 0); ctx.arc(cx(-36), cy(120), 12, Math.PI, 0); ctx.stroke();
+}
+if (has(lc, ["cake", "birthday"])) {
+found.push("Cake");
+ctx.fillStyle = "#f472b6"; ctx.fillRect(cx(-55), cy(-10), 110, 55);
+ctx.fillStyle = "#fff"; ctx.fillRect(cx(-55), cy(-10), 110, 12);
+ctx.fillStyle = "#facc15"; ctx.fillRect(cx(-4), cy(12), 8, 22);
+ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(cx(0), cy(18), 6, 0, Math.PI * 2); ctx.fill();
+py.push(turtle.penup(); turtle.goto(-55,-65); turtle.color('hotpink'); turtle.begin_fill()\nfor w,h in [(110,55),(110,55)]: turtle.forward(w); turtle.left(90); turtle.forward(h); turtle.left(90)\nturtle.end_fill());
+}
+if (has(lc, ["balloon"])) {
+found.push("Balloons");
+[[-120, 60, "#ef4444"], [120, 70, "#3b82f6"], [150, 40, "#22c55e"]].forEach(([bx, by, col]) => {
+ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx(bx), cy(by)); ctx.lineTo(cx(bx), cy(by - 65)); ctx.stroke();
+ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx(bx), cy(by), 22, 0, Math.PI * 2); ctx.fill();
+});
+}
+if (has(lc, ["crown", "king", "queen"])) {
+found.push("Crown");
+ctx.fillStyle = "#facc15"; ctx.beginPath();
+ctx.moveTo(cx(-35), cy(105)); ctx.lineTo(cx(-35), cy(140)); ctx.lineTo(cx(-15), cy(122));
+ctx.lineTo(cx(0), cy(145)); ctx.lineTo(cx(15), cy(122)); ctx.lineTo(cx(35), cy(140)); ctx.lineTo(cx(35), cy(105));
+ctx.closePath(); ctx.fill();
+}
+if (has(lc, ["heart", "love"])) {
+found.push("Heart");
+const hx = cx(155), hy = cy(90);
+ctx.fillStyle = "#ef4444"; ctx.beginPath();
+ctx.moveTo(hx, hy + 20);
+ctx.bezierCurveTo(hx, hy + 15, hx - 28, hy - 12, hx - 28, hy - 28);
+ctx.bezierCurveTo(hx - 28, hy - 44, hx - 8, hy - 48, hx, hy - 32);
+ctx.bezierCurveTo(hx + 8, hy - 48, hx + 28, hy - 44, hx + 28, hy - 28);
+ctx.bezierCurveTo(hx + 28, hy - 12, hx, hy + 15, hx, hy + 20);
+ctx.fill();
+}
+// 11. Quoted Text
+const qm = prompt.match(/"“["”]/);
+if (qm || has(lc, ["write", "text", "say"])) {
+const txt = qm ? qm[1] : prompt;
+found.push("Text");
+ctx.fillStyle = ink; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
+ctx.fillText(txt, cx(0), cy(-180));
+py.push(turtle.penup(); turtle.goto(0,-180); turtle.color('${isDark ? "white" : "black"}'); turtle.write('${txt.replace(/'/g, "\\'")}', align='center', font=('Arial',20,'bold')));
+}
+document.getElementById("detectedTags").textContent = Rendered: ${found.join(", ") || "Blank Canvas"};
+latestCode = #!/usr/bin/env python3\nimport turtle\n\nscreen = turtle.Screen()\nscreen.title("DrawMate: ${prompt.replace(/"/g, '\\"')}")\n${py.join("\n")}\nturtle.hideturtle()\nturtle.done()\n;
+document.getElementById("codeOutput").textContent = latestCode;
+const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
+document.getElementById("fileName").textContent = draw_${stamp}.py;
+}
+function downloadPy() {
+if (!latestCode) runAgent();
+const fname = document.getElementById("fileName").textContent;
+const blob = new Blob([latestCode], { type: "text/x-python" });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = fname;
+a.click();
+}
+document.getElementById("promptInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runAgent(); });
+runAgent();
+
