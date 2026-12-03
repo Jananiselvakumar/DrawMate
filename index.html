@@ -353,13 +353,42 @@
         ctx.lineTo(cx(0), cy(145)); ctx.lineTo(cx(15), cy(122)); ctx.lineTo(cx(35), cy(140)); ctx.lineTo(cx(35), cy(105));
         ctx.closePath(); ctx.fill();
       }
-      if (has(lc, ["heart", "love"])) {
+            if (has(lc, ["heart", "love"])) {
         found.push("Heart");
         const hx = cx(155), hy = cy(90);
         ctx.fillStyle = "#ef4444"; ctx.beginPath();
         ctx.moveTo(hx, hy + 20);
         ctx.bezierCurveTo(hx, hy + 15, hx - 28, hy - 12, hx - 28, hy - 28);
         ctx.bezierCurveTo(hx - 28, hy - 44, hx - 8, hy - 48, hx, hy - 32);
+        ctx.bezierCurveTo(hx + 8, hy - 48, hx + 28, hy - 44, hx + 28, hy - 28);
+        ctx.bezierCurveTo(hx + 28, hy - 12, hx, hy + 15, hx, hy + 20);
+        ctx.fill();
+      }
+
+      const quoted = extractQuoted(prompt);
+      if (quoted || has(lc, ["write", "text", "say"])) {
+        const txt = quoted || prompt;
+        found.push("Text");
+        ctx.fillStyle = ink; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
+        ctx.fillText(txt, cx(0), cy(-180));
+        py.push("turtle.penup(); turtle.goto(0, -180); turtle.color('" + (isDark ? "white" : "black") + "'); turtle.write('" + txt.split("'").join("") + "', align='center', font=('Arial', 20, 'bold'))");
+      }
+
+      document.getElementById("detectedTags").textContent = "Rendered: " + (found.join(", ") || "Blank Canvas");
+      const lines = [
+        "#!/usr/bin/env python3",
+        "import turtle",
+        "",
+        "screen = turtle.Screen()",
+        "screen.title('DrawMate Output')",
+        ...py,
+        "turtle.hideturtle()",
+        "turtle.done()"
+      ];
+      latestCode = lines.join(String.fromCharCode(10));
+      document.getElementById("codeOutput").textContent = latestCode;
+      const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
+      document.getElementById("fileName").textContent = "draw_" + stamp + ".py";
     }
 
     function downloadPy() {
@@ -377,3 +406,4 @@
   </script>
 </body>
 </html>
+
