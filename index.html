@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>DrawMate – Generative Drawing Agent</title>
+  <title>DrawMate – Universal Generative Drawing Agent</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a; color: #f8fafc;
-      display: flex; flex-direction: column; align-items: center; padding: 24px;
+      display: flex; flex-direction: column; align-items: center; padding: 20px;
     }
     h1 { margin: 0 0 6px; font-size: 26px; color: #38bdf8; }
-    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 18px; text-align: center; }
-    .prompt-bar {
-      display: flex; gap: 10px; width: 100%; max-width: 1020px; margin-bottom: 18px;
+    .sub { color: #94a3b8; font-size: 13px; margin-bottom: 14px; text-align: center; max-width: 1020px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 14px; max-width: 1020px; }
+    .chip {
+      background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
     }
+    .chip:hover { border-color: #38bdf8; color: #38bdf8; }
+    .prompt-bar { display: flex; gap: 10px; width: 100%; max-width: 1060px; margin-bottom: 16px; }
     input {
       flex: 1; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155;
       background: #1e293b; color: #f8fafc; font-size: 15px;
@@ -27,10 +31,10 @@
     button.green { background: #16a34a; }
     button.green:hover { background: #15803d; }
     .workspace {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
-      width: 100%; max-width: 1020px;
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px;
+      width: 100%; max-width: 1060px;
     }
-    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .workspace { grid-template-columns: 1fr; } }
     .card {
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
       padding: 14px; display: flex; flex-direction: column;
@@ -39,29 +43,29 @@
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 10px; font-size: 13px; font-weight: 600; color: #cbd5e1;
     }
-    .canvas-box {
-      width: 100%; height: 420px; background: #ffffff; border-radius: 6px;
-      border: 1px solid #475569; display: flex; align-items: center;
-      justify-content: center; overflow: hidden; position: relative;
-    }
-    .canvas-box img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .loader {
-      position: absolute; color: #0f172a; font-weight: 600; font-size: 14px;
-      background: rgba(255, 255, 255, 0.9); padding: 10px 16px; border-radius: 8px;
+    canvas {
+      width: 100%; height: 430px; background: #ffffff; border-radius: 6px;
+      border: 1px solid #475569;
     }
     pre {
-      margin: 0; flex: 1; height: 420px; overflow: auto; background: #0b1120;
-      color: #a5f3fc; padding: 12px; border-radius: 6px; font-size: 12.5px;
+      margin: 0; flex: 1; height: 430px; overflow: auto; background: #0b1120;
+      color: #a5f3fc; padding: 12px; border-radius: 6px; font-size: 12px;
       line-height: 1.45; font-family: ui-monospace, Consolas, monospace;
     }
   </style>
 </head>
 <body>
-  <h1>🎨 DrawMate — Generative Drawing Agent</h1>
+  <h1>🎨 DrawMate — Universal Generative Drawing Agent</h1>
   <div class="sub">
-    Type <b>any free-form prompt</b> to generate an illustration &amp; corresponding Python script
+    Synthesizes multi-object Turtle scenes &amp; standalone Python code from natural language prompts.
+  </div>
+
+  <div class="chips">
+    <span class="chip" onclick="usePreset(this)">human have flowers in his hand</span>
+    <span class="chip" onclick="usePreset(this)">blue sky with sun, mountains, river, house and trees</span>
+    <span class="chip" onclick="usePreset(this)">night space with moon, stars, rocket and planet</span>
+    <span class="chip" onclick="usePreset(this)">rainy evening with rainbow, umbrella, cat and car</span>
+    <span class="chip" onclick="usePreset(this)">birthday cake with balloons, crown and write "Happy Birthday"</span>
   </div>
 
   <div class="prompt-bar">
@@ -72,11 +76,8 @@
 
   <div class="workspace">
     <div class="card">
-      <div class="card-header"><span>🎨 Generative Canvas Output</span><span id="statusLabel">Ready</span></div>
-      <div class="canvas-box">
-        <div id="loader" class="loader" style="display:none;">⏳ Drawing your prompt...</div>
-        <img id="artOutput" alt="Generated Drawing" />
-      </div>
+      <div class="card-header"><span>🐢 Turtle Canvas Output</span><span id="detectedTags">Objects: 2</span></div>
+      <canvas id="turtleCanvas" width="520" height="430"></canvas>
     </div>
     <div class="card">
       <div class="card-header"><span>🐍 Generated Standalone Python Script</span><span id="fileName">draw_script.py</span></div>
@@ -85,86 +86,138 @@
   </div>
 
   <script>
+    const canvas = document.getElementById("turtleCanvas");
+    const ctx = canvas.getContext("2d");
     let latestCode = "";
 
-    function buildPythonScript(prompt, imgUrl) {
-      const safePrompt = prompt.replace(/"/g, '\\"');
-      return `#!/usr/bin/env python3
-"""
-Generated by DrawMate – Generative Drawing Agent
-Prompt: "${safePrompt}"
-"""
-import turtle
-import urllib.request
+    const cx = (x) => canvas.width / 2 + x;
+    const cy = (y) => canvas.height / 2 - y;
+    const has = (lc, words) => words.some((w) => lc.includes(w));
 
-PROMPT = "${safePrompt}"
-IMAGE_URL = "${imgUrl}"
+    function usePreset(el) {
+      document.getElementById("promptInput").value = el.textContent;
+      runAgent();
+    }
 
-def main():
-    screen = turtle.Screen()
-    screen.title(f"DrawMate: {PROMPT}")
-    screen.bgcolor("white")
+    function drawFlower(fx, fy, col) {
+      ctx.fillStyle = col;
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI * 2) / 6;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(a) * 9, fy + Math.sin(a) * 9, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    # Download generated artwork as GIF/PNG or render turtle fallback
-    print(f"Rendering prompt: {PROMPT}")
-    pen = turtle.Turtle()
-    pen.hideturtle()
-    pen.penup()
-    pen.goto(0, 0)
-    pen.write(f"DrawMate Generated:\\n{PROMPT}", align="center", font=("Arial", 16, "bold"))
-    turtle.done()
-
-if __name__ == "__main__":
-    main()
-`;
+    function drawCloud(x, y, dark = false) {
+      ctx.fillStyle = dark ? "#64748b" : "rgba(255,255,255,0.94)";
+      ctx.beginPath();
+      ctx.arc(x, y, 18, 0, Math.PI * 2);
+      ctx.arc(x + 20, y - 7, 23, 0, Math.PI * 2);
+      ctx.arc(x + 42, y, 17, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     function runAgent() {
       const prompt = document.getElementById("promptInput").value.trim();
       if (!prompt) return;
+      const lc = prompt.toLowerCase();
+      const py = [];
+      const found = [];
 
-      const loader = document.getElementById("loader");
-      const img = document.getElementById("artOutput");
-      const status = document.getElementById("statusLabel");
+      // 1. Sky / Theme
+      let bg = "#ffffff", bgName = "white";
+      if (has(lc, ["night", "black", "space", "galaxy", "moon", "star", "dark"])) {
+        bg = "#090d16"; bgName = "black"; found.push("Night Sky");
+      } else if (has(lc, ["sunset", "evening", "dusk"])) {
+        bg = "#fdba74"; bgName = "orange"; found.push("Sunset");
+      } else if (has(lc, ["rain", "storm"])) {
+        bg = "#94a3b8"; bgName = "slategray"; found.push("Rainy Sky");
+      } else if (has(lc, ["sky", "blue", "day", "mountain", "river", "park", "garden", "rainbow"])) {
+        bg = "#bae6fd"; bgName = "skyblue"; found.push("Day Sky");
+      }
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      py.push(`screen.bgcolor('${bgName}')`);
 
-      loader.style.display = "block";
-      status.textContent = "Generating...";
+      const isDark = bg === "#090d16";
+      const ink = isDark ? "#f8fafc" : "#0f172a";
 
-      const styledPrompt = encodeURIComponent(`${prompt}, clean colorful digital illustration on white background`);
-      const seed = Math.floor(Math.random() * 100000);
-      const imgUrl = `https://pollinations.ai{styledPrompt}?width=512&height=512&seed=${seed}&nologo=true`;
+      // 2. Stars, Moon, Planet, Sun, Rainbow
+      if (has(lc, ["star"]) || isDark) {
+        ctx.fillStyle = "#fef08a";
+        for (let i = 0; i < 34; i++) {
+          ctx.fillRect((i * 79) % 500 + 10, (i * 43) % 190 + 10, 2.5, 2.5);
+        }
+        py.push(`# stars\nturtle.color('yellow')\nfor x,y in [(-200,170),(-80,150),(50,180),(170,155)]: turtle.penup(); turtle.goto(x,y); turtle.dot(5)`);
+      }
+      if (has(lc, ["moon"])) {
+        found.push("Moon");
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath(); ctx.arc(cx(175), cy(150), 32, 0, Math.PI * 2); ctx.fill();
+        py.push(`turtle.penup(); turtle.goto(175,150); turtle.dot(64,'lightyellow')`);
+      }
+      if (has(lc, ["planet", "saturn"])) {
+        found.push("Planet");
+        ctx.fillStyle = "#c084fc";
+        ctx.beginPath(); ctx.arc(cx(-160), cy(130), 26, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(cx(-160), cy(130), 46, 11, -0.3, 0, Math.PI * 2); ctx.stroke();
+        py.push(`turtle.penup(); turtle.goto(-160,130); turtle.dot(52,'mediumpurple')`);
+      }
+      if (has(lc, ["sun"])) {
+        found.push("Sun");
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath(); ctx.arc(cx(-175), cy(150), 36, 0, Math.PI * 2); ctx.fill();
+        py.push(`turtle.penup(); turtle.goto(-175,150); turtle.dot(72,'yellow')`);
+      }
+      if (has(lc, ["rainbow"])) {
+        found.push("Rainbow");
+        const cols = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6", "#8b5cf6"];
+        cols.forEach((c, idx) => {
+          ctx.strokeStyle = c; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(cx(0), cy(-30), 185 - idx * 6, Math.PI, 0); ctx.stroke();
+        });
+        py.push(`# rainbow arcs\nfor i, c in enumerate(['red','orange','yellow','green','blue','purple']):\n    turtle.penup(); turtle.goto(-185+i*6,-30); turtle.setheading(90); turtle.color(c); turtle.pendown(); turtle.circle(-(185-i*6),180)`);
+      }
 
-      img.onload = () => {
-        loader.style.display = "none";
-        status.textContent = "Rendered ✓";
-      };
-      img.onerror = () => {
-        loader.textContent = "⚠️ Network busy — click Generate again";
-        status.textContent = "Retry";
-      };
-      img.src = imgUrl;
+      // 3. Clouds & Rain
+      if (has(lc, ["cloud", "rain"])) {
+        found.push("Clouds");
+        const rainy = has(lc, ["rain"]);
+        drawCloud(cx(-100), cy(140), rainy);
+        drawCloud(cx(70), cy(150), rainy);
+        if (rainy) {
+          found.push("Rain");
+          ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2;
+          for (let rx = 60; rx < 460; rx += 28) {
+            for (let ry = 110; ry < 360; ry += 36) {
+              ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 14); ctx.stroke();
+            }
+          }
+          py.push(`# rain streaks\nturtle.color('blue')\nfor rx in range(-180,180,35): turtle.penup(); turtle.goto(rx,100); turtle.pendown(); turtle.goto(rx-10,60)`);
+        }
+      }
 
-      latestCode = buildPythonScript(prompt, imgUrl);
-      document.getElementById("codeOutput").textContent = latestCode;
-      const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 15);
-      document.getElementById("fileName").textContent = `draw_${stamp}.py`;
-    }
-
-    function downloadPy() {
-      if (!latestCode) runAgent();
-      const fname = document.getElementById("fileName").textContent;
-      const blob = new Blob([latestCode], { type: "text/x-python" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = fname;
-      a.click();
-    }
-
-    document.getElementById("promptInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") runAgent();
-    });
-
-    runAgent();
-  </script>
-</body>
-</html>
+      // 4. Mountains, Ground, River/Sea
+      if (has(lc, ["mountain", "hill"])) {
+        found.push("Mountains");
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.moveTo(0, cy(-40)); ctx.lineTo(140, cy(115)); ctx.lineTo(290, cy(-40));
+        ctx.moveTo(200, cy(-40)); ctx.lineTo(365, cy(135)); ctx.lineTo(520, cy(-40));
+        ctx.fill();
+        py.push(`turtle.penup(); turtle.goto(-260,-40); turtle.color('slategray'); turtle.begin_fill(); turtle.goto(-120,115); turtle.goto(30,-40); turtle.end_fill()`);
+      }
+      if (has(lc, ["grass", "garden", "park", "tree", "mountain", "house", "castle", "car"])) {
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(0, cy(-40), canvas.width, 180);
+      }
+      if (has(lc, ["river", "water", "sea", "ocean", "lake", "boat", "fish"])) {
+        found.push("Water");
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(0, cy(-95), canvas.width, 120);
